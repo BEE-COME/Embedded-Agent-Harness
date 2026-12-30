@@ -1,0 +1,84 @@
+project:
+  name: "base-template"
+  profile: "base"
+
+paths:
+  core: "src/core"
+  ports: "src/ports"
+  platform: "src/platform"
+  contracts: "tests/contracts"
+  interfaces: "spec/interfaces"
+  lockfile: "tests/contracts/.harness.lock.json"
+
+readonly_paths:
+  - "harness"
+  - "harness.yaml"
+  - "profiles"
+  - "spec/interfaces"
+  - "tests/contracts"
+
+human_review_paths:
+  - "src/platform"
+
+brownfield:
+  enabled: false
+  scope_whitelist: []
+  exempt_unmodified_files: true
+
+breaker:
+  state_file: ".harness/breaker_state.json"
+  max_consecutive_failures: 3
+  oscillation_window: 2
+
+l0:
+  max_diff_files: 6
+  max_diff_lines: 150
+  forbidden_core_includes:
+    - "platform/"
+    - "../platform"
+    - "stm32"
+    - "nrf"
+    - "esp_system"
+    - "FreeRTOS"
+  banned_apis: []
+  banned_comment_patterns:
+    - "NOLINT"
+    - "cppcheck-suppress"
+  banned_code_pragmas:
+    - "GCC diagnostic ignored"
+    - "clang diagnostic ignored"
+
+l1:
+  compiler: "gcc"
+  cflags:
+    - "-Wall"
+    - "-Wextra"
+    - "-Werror"
+    - "-std=c11"
+  include_dirs:
+    - "spec/interfaces"
+    - "src/ports"
+  sanitizers:
+    enabled: true
+    required: false
+    flags:
+      - "-fsanitize=address,undefined"
+  cppcheck:
+    enabled: true
+    required: false
+    command: "cppcheck"
+  max_cyclomatic_complexity: 10
+  max_function_lines: 80
+  core_sources: []
+  test_sources: []
+
+l2:
+  default_target: "host_smoke"
+  sources: []
+  include_dirs:
+    - "spec/interfaces"
+    - "src/ports"
+  targets: {}
+
+l3: {}
+l4: {}

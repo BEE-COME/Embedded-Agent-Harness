@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embedded-agent-harness.local/schemas/harness.schema.json",
+  "title": "Embedded Agent Harness Configuration",
+  "type": "object",
+  "required": [
+    "project",
+    "paths",
+    "readonly_paths",
+    "human_review_paths",
+    "brownfield",
+    "breaker",
+    "l0",
+    "l1",
+    "l2"
+  ],
+  "properties": {
+    "extends": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["name", "profile"],
+      "properties": {
+        "name": { "type": "string" },
+        "profile": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "required": ["core", "ports", "platform", "contracts", "interfaces", "lockfile"],
+      "properties": {
+        "core": { "type": "string" },
+        "ports": { "type": "string" },
+        "platform": { "type": "string" },
+        "contracts": { "type": "string" },
+        "interfaces": { "type": "string" },
+        "lockfile": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "readonly_paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "human_review_paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "brownfield": {
+      "type": "object",
+      "required": ["enabled", "scope_whitelist", "exempt_unmodified_files"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "scope_whitelist": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "exempt_unmodified_files": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "breaker": {
+      "type": "object",
+      "required": ["state_file", "max_consecutive_failures", "oscillation_window"],
+      "properties": {
+        "state_file": { "type": "string" },
+        "max_consecutive_failures": { "type": "integer", "minimum": 1 },
+        "oscillation_window": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "l0": {
+      "type": "object",
+      "required": [
+        "max_diff_files",
+        "max_diff_lines",
+        "forbidden_core_includes",
+        "banned_apis",
+        "banned_comment_patterns",
+        "banned_code_pragmas"
+      ],
+      "properties": {
+        "max_diff_files": { "type": "integer", "minimum": 1 },
+        "max_diff_lines": { "type": "integer", "minimum": 1 },
+        "forbidden_core_includes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "banned_apis": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "banned_comment_patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "banned_code_pragmas": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "l1": {
+      "type": "object",
+      "required": [
+        "compiler",
+        "cflags",
+        "sanitizers",
+        "cppcheck",
+        "max_cyclomatic_complexity",
+        "max_function_lines",
+        "core_sources",
+        "test_sources"
+      ],
+      "properties": {
+        "compiler": { "type": "string" },
+        "cflags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "include_dirs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sanitizers": {
+          "type": "object",
+          "required": ["enabled", "required", "flags"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "required": { "type": "boolean" },
+            "flags": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": false
+        },
+        "cppcheck": {
+          "type": "object",
+          "required": ["enabled", "required", "command"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "required": { "type": "boolean" },
+            "command": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "max_cyclomatic_complexity": { "type": "integer", "minimum": 1 },
+        "max_function_lines": { "type": "integer", "minimum": 1 },
+        "core_sources": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "test_sources": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "l2": {
+      "type": "object",
+      "required": ["default_target", "sources", "targets"],
+      "properties": {
+        "default_target": { "type": "string" },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "include_dirs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "compiler",
+              "size_tool",
+              "cflags",
+              "ldflags",
+              "is_cross",
+              "max_flash_bytes",
+              "max_ram_bytes",
+              "max_single_function_stack_bytes",
+              "forbid_undefined_symbols"
+            ],
+            "properties": {
+              "compiler": { "type": "string" },
+              "size_tool": { "type": "string" },
+              "cflags": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "ldflags": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "is_cross": { "type": "boolean" },
+              "max_flash_bytes": { "type": "integer", "minimum": 1 },
+              "max_ram_bytes": { "type": "integer", "minimum": 1 },
+              "max_single_function_stack_bytes": { "type": "integer", "minimum": 1 },
+              "forbid_undefined_symbols": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "l3": {
+      "type": "object",
+      "description": "Reserved for future v0.3 simulation adapters (QEMU/Renode)."
+    },
+    "l4": {
+      "type": "object",
+      "description": "Reserved for future v0.3 hardware-in-the-loop (HIL) adapters."
+    }
+  },
+  "additionalProperties": false
+}

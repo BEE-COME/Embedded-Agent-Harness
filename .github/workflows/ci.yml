@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ubuntu-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install full embedded toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc cppcheck gcc-arm-none-eabi python3 python3-pip
+          python3 -m pip install pytest PyYAML jsonschema
+      - name: Verify L1 (ASan/UBSan + cppcheck)
+        run: python3 -m harness verify --level L1 --format json
+      - name: Verify L2 (ARM Cortex-M cross-build)
+        run: python3 -m harness verify --level L2 --l2-target arm_cortex_m --format json
+      - name: Run pytest suite
+        run: pytest -v tests/test_harness_gates.py
+
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev dependencies
+        run: python -m pip install pytest PyYAML jsonschema
+      - name: Verify L1 (Windows host smoke)
+        run: python -m harness verify --level L1 --format json
+      - name: Verify L2 (host_smoke PE build + .su/.map)
+        run: python -m harness verify --level L2 --l2-target host_smoke --format json
+      - name: Run pytest suite
+        run: pytest -v tests/test_harness_gates.py

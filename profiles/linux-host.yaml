@@ -1,0 +1,28 @@
+extends: "base.yaml"
+
+project:
+  name: "linux-host-template"
+  profile: "linux-host"
+
+l0:
+  banned_apis: []
+
+l2:
+  default_target: "host_smoke"
+  targets:
+    host_smoke:
+      compiler: "gcc"
+      size_tool: "size"
+      cflags:
+        - "-Wall"
+        - "-Wextra"
+        - "-Werror"
+        - "-std=c11"
+        - "-fstack-usage"
+      ldflags:
+        - "-Wl,-Map={map_file}"
+      is_cross: false
+      max_flash_bytes: 262144
+      max_ram_bytes: 65536
+      max_single_function_stack_bytes: 2048
+      forbid_undefined_symbols: false

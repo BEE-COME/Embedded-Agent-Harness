@@ -1,0 +1,18 @@
+extends: "profiles/bare-metal.yaml"
+
+project:
+  name: "ringbuf-demo"
+  profile: "bare-metal"
+
+l1:
+  core_sources:
+    - "src/core/ringbuf.c"
+  test_sources:
+    - "tests/contracts/test_ringbuf.c"
+
+l2:
+  default_target: "host_smoke"
+  sources:
+    - "src/core/ringbuf.c"
+    - "src/platform/mock_hal.c"
+    - "tests/contracts/test_ringbuf.c"

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embedded-agent-harness.local/schemas/report.schema.json",
+  "title": "Embedded Agent Harness Verification Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "exit_code",
+    "verification_tier",
+    "hardware_signoff_required",
+    "level_requested",
+    "level_reached",
+    "lock_integrity",
+    "circuit_breaker",
+    "capability_gaps",
+    "violations",
+    "metrics",
+    "human_attention_required"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["0.1"] },
+    "status": { "type": "string", "enum": ["PASS", "FAIL", "BLOCKED", "ESCALATE"] },
+    "exit_code": { "type": "integer", "enum": [0, 1, 2, 3] },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["L0_POLICY_ONLY", "L1_HOST_PASS", "L2_TARGET_BUILT", "HW_VERIFIED"]
+    },
+    "hardware_signoff_required": { "type": "boolean" },
+    "level_requested": { "type": "string", "enum": ["L0", "L1", "L2"] },
+    "level_reached": { "type": "string", "enum": ["NONE", "L0", "L1", "L2"] },
+    "lock_integrity": { "type": "string", "enum": ["OK", "TAMPERED", "MISSING", "SKIPPED"] },
+    "circuit_breaker": {
+      "type": "object",
+      "required": [
+        "state",
+        "consecutive_failures",
+        "max_consecutive_failures",
+        "oscillation_detected",
+        "trip_reason"
+      ],
+      "properties": {
+        "state": { "type": "string", "enum": ["CLOSED", "TRIPPED"] },
+        "consecutive_failures": { "type": "integer", "minimum": 0 },
+        "max_consecutive_failures": { "type": "integer", "minimum": 1 },
+        "oscillation_detected": { "type": "boolean" },
+        "trip_reason": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "capability_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate_id", "tool", "status", "reason"],
+        "properties": {
+          "gate_id": { "type": "string" },
+          "tool": { "type": "string" },
+          "status": { "type": "string", "enum": ["SKIPPED", "MISSING_REQUIRED"] },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate_id", "severity", "rule_id", "file", "line", "summary", "hint"],
+        "properties": {
+          "gate_id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["ERROR", "WARN"] },
+          "rule_id": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 0 },
+          "summary": { "type": "string" },
+          "hint": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "diff_files",
+        "diff_lines",
+        "max_cyclomatic_complexity",
+        "test_passed",
+        "test_total",
+        "flash_bytes",
+        "ram_bytes",
+        "max_single_function_stack_bytes",
+        "stack_usage_note"
+      ],
+      "properties": {
+        "diff_files": { "type": "integer", "minimum": 0 },
+        "diff_lines": { "type": "integer", "minimum": 0 },
+        "max_cyclomatic_complexity": { "type": ["integer", "null"] },
+        "test_passed": { "type": ["integer", "null"] },
+        "test_total": { "type": ["integer", "null"] },
+        "flash_bytes": { "type": ["integer", "null"] },
+        "ram_bytes": { "type": ["integer", "null"] },
+        "max_single_function_stack_bytes": { "type": ["integer", "null"] },
+        "stack_usage_note": { "type": ["string", "null"] },
+        "l2_target": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "human_attention_required": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,11 @@
+.harness/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+*.o
+*.exe
+*.elf
+*.map
+*.su
+1.md

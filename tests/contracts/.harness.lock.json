@@ -1,0 +1,8 @@
+{
+  "files": {
+    "spec/interfaces/ringbuf.h": "1387e74f65c6960c84bbbf32c1a41683338621a480cf9df9282b3eb46c0eecef",
+    "tests/contracts/test_ringbuf.c": "f1800c1623a9ff682487321441414f2423aae0eb5753f7b8f51e233a50a31ac6"
+  },
+  "normalization": "lf-sha256",
+  "schema_version": "0.1"
+}

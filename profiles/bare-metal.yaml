@@ -1,0 +1,55 @@
+extends: "base.yaml"
+
+project:
+  name: "bare-metal-template"
+  profile: "bare-metal"
+
+l0:
+  banned_apis:
+    - "malloc"
+    - "calloc"
+    - "realloc"
+    - "free"
+    - "alloca"
+
+l2:
+  default_target: "host_smoke"
+  targets:
+    host_smoke:
+      compiler: "gcc"
+      size_tool: "size"
+      cflags:
+        - "-Wall"
+        - "-Wextra"
+        - "-Werror"
+        - "-std=c11"
+        - "-fstack-usage"
+      ldflags:
+        - "-Wl,-Map={map_file}"
+      is_cross: false
+      max_flash_bytes: 65536
+      max_ram_bytes: 16384
+      max_single_function_stack_bytes: 512
+      forbid_undefined_symbols: true
+    arm_cortex_m:
+      compiler: "arm-none-eabi-gcc"
+      size_tool: "arm-none-eabi-size"
+      cflags:
+        - "-mcpu=cortex-m4"
+        - "-mthumb"
+        - "-Wall"
+        - "-Wextra"
+        - "-Werror"
+        - "-std=c11"
+        - "-fstack-usage"
+        - "-ffunction-sections"
+        - "-fdata-sections"
+      ldflags:
+        - "-Wl,--gc-sections"
+        - "-Wl,-Map={map_file}"
+        - "--specs=nosys.specs"
+      is_cross: true
+      max_flash_bytes: 65536
+      max_ram_bytes: 16384
+      max_single_function_stack_bytes: 512
+      forbid_undefined_symbols: true
