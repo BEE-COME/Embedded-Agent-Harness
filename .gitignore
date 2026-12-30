@@ -7,5 +7,6 @@ build/
 *.exe
 *.elf
 *.map
+!tests/fixtures/l2/*.map
 *.su
 1.md

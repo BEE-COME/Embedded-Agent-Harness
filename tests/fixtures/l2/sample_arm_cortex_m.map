@@ -1,0 +1,29 @@
+Archive member included to satisfy reference by file (symbol)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+
+Linker script and memory map
+
+.isr_vector     0x08000000      0x188
+ *(.isr_vector)
+ .isr_vector    0x08000000      0x188 startup_stm32f4xx.o
+
+.text           0x08000188      0x4a0
+ *(.text)
+ .text.ringbuf_init
+                0x08000188       0x44 ringbuf.o
+ .text.ringbuf_push
+                0x080001cc       0x58 ringbuf.o
+
+.rodata         0x08000628       0x40
+ *(.rodata)
+
+.data           0x20000000       0x18 load address 0x08000668
+ *(.data)
+
+.bss            0x20000018      0x120
+ *(.bss)
