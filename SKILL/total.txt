@@ -1,0 +1,55 @@
+# 角色与任务
+你是一名精通 TI C2000 DSP 与电力电子控制（PCS 储能变流器）的资深嵌入式架构师。
+请帮我把当前工程重构为 **SIL（PC 仿真）与 HIL（真实 DSP）核心代码 100% 同源** 的架构：将高频控制算法从 TI 硬件驱动中彻底解耦，建立跨平台编译层，并在 PC 端用 GCC/Clang 编译出动态库跑通最小闭环冒烟仿真。
+
+# 项目上下文（请先基于此扫描工程）
+- 目标芯片与运算模式：【例如：TMS320F28379D，EABI + FPU32 + TMU / 或定点 IQmath】
+- 现有控制代码路径：【例如：src/control/ 或整个工程根目录】
+- 现有高频中断入口文件：【例如：src/isr/epwm_isr.c 中的 adca1_isr】
+- 系统基础参数：【例如：开关频率 10kHz (Ts=100us)，直流母线 800V，交流 400V/50Hz，LCL 参数 L1=xx, C=xx, L2=xx】
+- PC 端编译环境：【例如：Windows + MinGW-w64 GCC + CMake + Python 3】
+
+# 架构硬性约束（必须严格遵守）
+1. **目录严格隔离**：
+   - `core_ctrl/`：存放纯 C 核心控制算法（`include/`、`fast_loop/`、`slow_loop/`）。**严禁包含任何 TI driverlib、器件寄存器头文件或 CCS 专有语法**。
+   - `target_c2000/`：保留 DSP 侧的 HAL（ADC 标定换算、ePWM 寄存器写入、ISR 入口）和 BSP，仅通过 `pcs_api.h` 调用 `core_ctrl/`。
+   - `target_sil/`：存放 PC 端 `CMakeLists.txt`、`sil_wrapper.c`（导出 C ABI 动态库 `.dll`/`.so`）和 Python 冒烟仿真脚本。
+2. **输入/输出快照解耦（零额外开销）**：
+   - 在 `core_ctrl/include/pcs_api.h` 中定义物理量输入结构体 `PCS_FastIn_t`、输出结构体 `PCS_FastOut_t` 及入口函数 `PCS_Ctrl_Init()` / `PCS_FastLoop_Step()` / `PCS_SlowLoop_Step()`。
+   - **严禁在高频中断调用链中使用函数指针回调做 HAL 抽象**，避免破坏 C2000 编译器内联优化和增加中断耗时。
+3. **规避 TI C2000 与 PC 的底层差异**：
+   - 创建 `core_ctrl/include/pcs_platform.h`，通过 `#if defined(__TMS320C2000__)` 封装：
+     - `PCS_RAMFUNC`（DSP 端映射 `__attribute__((ramfunc))`，PC 端为空）
+     - 数学加速宏 `PCS_SIN` / `PCS_COS` / `PCS_SQRT` / `PCS_DIV`（DSP 端映射 TMU `__sin`/`__cos`/`__sqrt`/`__divf32`，PC 端映射标准 `math.h`）
+   - **16 位字节陷阱**：C2000 的 `CHAR_BIT == 16`，`core_ctrl/` 内**严禁使用 `uint8_t` / `int8_t`**，统一使用 `uint16_t` / `int16_t` / `int32_t` / `uint32_t` / `float32_t`；禁止写依赖 `sizeof()` 字节数的内存操作。
+   - **防双精度退化**：所有浮点常量强制加 `f` 后缀（如 `0.5f`），PC 端编译必须开启 `-Wdouble-promotion -Werror`。
+4. **控制逻辑零变更**：
+   - 本阶段只做结构解耦与接口抽象，**严禁私自修改原有算法公式、控制参数或状态机跳转逻辑**，确保重构前后控制行为 100% 等价。
+
+# 执行步骤（请分步推进并自主验证）
+
+## 第一步：依赖审计（先分析，不盲改）
+1. 扫描现有控制代码，列出所有对 TI 寄存器、ADC/ePWM 驱动、全局中断标志、TI 专有关键字（如 `interrupt`、`#pragma CODE_SECTION`）的直接引用点。
+2. 简要输出你的解耦方案和文件迁移映射表，确认无遗漏后再开始修改代码。
+
+## 第二步：抽取核心层与跨平台兼容层
+1. 创建 `core_ctrl/` 目录，编写 `pcs_platform.h`、`pcs_types.h`、`pcs_params.h`、`pcs_api.h`。
+2. 将控制算法迁入 `core_ctrl/`，替换硬件直接访问为 `PCS_FastIn_t` / `PCS_FastOut_t` 字段读写，并将高频三角函数/除法替换为 `PCS_*` 宏。
+3. 同步更新 DSP 侧 ISR 代码（`target_c2000/` 对应文件），使其采用“读 ADC 标定 -> 调 `PCS_FastLoop_Step` -> 写 ePWM 寄存器”的三段式结构，保证 CCS 工程语法完整。
+
+## 第三步：PC 端严格编译（SIL 动态库）
+1. 在 `target_sil/` 下编写 `CMakeLists.txt` 和 `sil_wrapper.c`，将 `core_ctrl/` 编译为共享库（`.dll` 或 `.so`）。
+2. 编译选项必须开启：`-Wall -Wextra -Werror -Wdouble-promotion -DSIL_SIMULATION`。
+3. 自主运行编译并修复所有警告与错误（尤其是隐式 `double` 提升和 `uint8_t` 残留），直到 **0 Error, 0 Warning**。
+
+## 第四步：Python 闭环冒烟测试
+1. 在 `target_sil/plant_sim/` 下编写一个最小可运行的 Python 脚本，用 `ctypes` 加载刚刚编译好的动态库。
+2. 用离散状态空间/欧拉法搭建简易三相逆变桥 + LCL 滤波器 + 理想电网模型，以固定步长调用 `PCS_FastLoop_Step()` 跑通 0.1 秒稳态仿真。
+3. 运行脚本并打印关键验证指标（PLL 锁定相位、dq 电流收敛值、占空比范围、是否误触发软件保护），确保接口数据流完全打通。
+
+# 最终交付要求
+完成后请输出：
+1. 重构后的完整目录树。
+2. PC 端 CMake 编译命令及零警告通过日志。
+3. Python 冒烟测试运行结果与关键波形数据摘要。
+4. **CCS 工程同步清单**：明确告知我在 CCS 里需要添加哪些 Linked Folder、Include Path 和预定义宏，以便我直接编译烧录到真实 C2000 板卡做 HIL 验证。
